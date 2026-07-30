@@ -1,0 +1,727 @@
+---
+import Layout from '../layouts/Layout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+---
+
+<Layout
+	title="JSONCraft — JSON Formatter, Minifier, Validator & CSV Export"
+	description="Free online JSON formatter, beautifier, minifier, and validator. Paste raw JSON to pretty-print, minify, validate with precise error locations, search keys and paths, export arrays of objects to CSV, and explore a collapsible tree view — 100% client-side, nothing is uploaded."
+	canonicalPath="/"
+>
+	<section class="text-center">
+		<span
+			class="inline-block rounded-full border border-[#eae4d6] bg-[#faf8f3] px-4 py-1.5 text-[13px] font-bold uppercase tracking-wide text-[#c9982e]"
+		>
+			100% private &middot; runs in your browser
+		</span>
+		<h1 class="mt-5 text-4xl font-extrabold tracking-tight text-[#221b10] sm:text-5xl">
+			JSON<span class="text-[#c9982e]">Craft</span>
+		</h1>
+		<p class="mx-auto mt-4 max-w-2xl text-lg text-[#4a4234]">
+			Beautify, minify, and validate JSON. Search any key or path, export arrays of
+			objects to CSV, and explore the whole structure as a collapsible tree.
+		</p>
+	</section>
+
+	<section class="mx-auto mt-10 max-w-2xl text-[15px] leading-relaxed text-[#8a7e68]">
+		<p>
+			Paste any JSON into the box below, then hit
+			<strong class="font-semibold text-[#4a4234]">Format</strong> to pretty-print it with
+			2-space indentation, or <strong class="font-semibold text-[#4a4234]">Minify</strong>
+			to strip all whitespace. If the JSON is invalid, you'll get an exact error
+			message with the line and column it failed on. Everything runs locally in your
+			browser &mdash; nothing you paste is ever sent anywhere.
+		</p>
+	</section>
+
+	<section class="mt-10">
+		<div class="rounded-2xl border border-[#eae4d6] bg-[#faf8f3] p-5 sm:p-7">
+			<div class="flex items-center justify-between">
+				<label for="json-input" class="block text-[15px] font-semibold text-[#221b10]">
+					Input JSON
+				</label>
+				<button
+					id="clear-btn"
+					type="button"
+					class="text-[13px] font-bold text-[#8a7e68] transition hover:text-[#b8860b]"
+				>
+					Clear
+				</button>
+			</div>
+			<textarea
+				id="json-input"
+				rows="12"
+				spellcheck="false"
+				placeholder={'{\n  "hello": "world",\n  "nested": { "a": 1, "b": [1, 2, 3] }\n}'}
+				class="mt-2 w-full resize-y rounded-xl border border-[#eae4d6] bg-white p-4 font-mono text-sm text-[#221b10] shadow-sm focus:border-[#c9982e] focus:outline-none focus:ring-1 focus:ring-[#c9982e]"
+			></textarea>
+
+			<div class="mt-4 flex flex-wrap gap-3">
+				<button
+					id="format-btn"
+					type="button"
+					class="rounded-xl bg-[#c9982e] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#b8860b]"
+				>
+					Format / Beautify
+				</button>
+				<button
+					id="minify-btn"
+					type="button"
+					class="rounded-xl border border-[#eae4d6] bg-white px-6 py-3 font-bold text-[#4a4234] shadow-sm transition hover:border-[#c9982e] hover:text-[#b8860b]"
+				>
+					Minify
+				</button>
+				<button
+					id="csv-btn"
+					type="button"
+					class="rounded-xl border border-[#eae4d6] bg-white px-6 py-3 font-bold text-[#4a4234] shadow-sm transition hover:border-[#c9982e] hover:text-[#b8860b]"
+				>
+					Export CSV
+				</button>
+			</div>
+		</div>
+
+		<!-- Error message -->
+		<div
+			id="error-box"
+			class="mt-4 hidden rounded-xl border border-[#e8c9a0] bg-[#fdf3e7] p-4 text-sm text-[#8a4b1f]"
+		>
+			<p class="font-bold">Invalid JSON</p>
+			<p id="error-message" class="mt-1 font-mono text-xs leading-relaxed"></p>
+		</div>
+
+		<!-- Valid indicator -->
+		<div
+			id="valid-box"
+			class="mt-4 hidden rounded-xl border border-[#eae4d6] bg-[#faf8f3] p-3 text-sm font-bold text-[#8a6d1f]"
+		>
+			Valid JSON
+		</div>
+
+		<!-- Output -->
+		<div id="output-wrapper" class="mt-6 hidden">
+			<div class="flex items-center justify-between">
+				<label for="json-output" class="block text-[15px] font-semibold text-[#221b10]">
+					Output
+				</label>
+				<button
+					id="copy-btn"
+					type="button"
+					class="rounded-lg border border-[#eae4d6] bg-white px-3 py-1.5 text-xs font-bold text-[#4a4234] shadow-sm transition hover:border-[#c9982e] hover:text-[#b8860b]"
+				>
+					Copy
+				</button>
+			</div>
+			<textarea
+				id="json-output"
+				rows="12"
+				readonly
+				spellcheck="false"
+				class="mt-2 w-full resize-y rounded-xl border border-[#eae4d6] bg-white p-4 font-mono text-sm text-[#221b10] shadow-sm focus:border-[#c9982e] focus:outline-none focus:ring-1 focus:ring-[#c9982e]"
+			></textarea>
+		</div>
+
+		<!-- Tree view + key/path search (niche feature) -->
+		<div id="tree-wrapper" class="mt-8 hidden">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h2 class="text-[15px] font-semibold text-[#221b10]">Tree view</h2>
+				<div class="flex gap-4">
+					<button
+						id="tree-expand-btn"
+						type="button"
+						class="text-[13px] font-bold text-[#8a7e68] transition hover:text-[#b8860b]"
+					>
+						Expand all
+					</button>
+					<button
+						id="tree-collapse-btn"
+						type="button"
+						class="text-[13px] font-bold text-[#8a7e68] transition hover:text-[#b8860b]"
+					>
+						Collapse all
+					</button>
+				</div>
+			</div>
+
+			<!-- Key / path search box: highlights matching keys and values in the tree -->
+			<div class="mt-3 flex items-center gap-3">
+				<input
+					id="tree-search"
+					type="text"
+					spellcheck="false"
+					placeholder="Search keys, values, or a path (e.g. nested.b.0)"
+					class="w-full rounded-xl border border-[#eae4d6] bg-white px-4 py-2.5 font-mono text-sm text-[#221b10] shadow-sm focus:border-[#c9982e] focus:outline-none focus:ring-1 focus:ring-[#c9982e]"
+				/>
+				<span
+					id="tree-search-count"
+					class="hidden shrink-0 text-[13px] font-bold text-[#8a7e68]"></span>
+			</div>
+
+			<div
+				id="tree-view"
+				class="mt-3 max-h-96 overflow-auto rounded-xl border border-[#eae4d6] bg-white p-4 font-mono text-sm text-[#221b10] shadow-sm"
+			>
+			</div>
+		</div>
+	</section>
+
+	<section class="mt-16 max-w-2xl text-[15px] text-[#8a7e68]">
+		<p>
+			Learn more <a href={`${base}about`} class="font-semibold text-[#b8860b] underline"
+				>about JSONCraft</a
+			>, read the <a href={`${base}privacy`} class="font-semibold text-[#b8860b] underline"
+				>privacy policy</a
+			>, or check the <a href={`${base}faq`} class="font-semibold text-[#b8860b] underline"
+				>FAQ</a
+			>.
+		</p>
+	</section>
+
+	<!-- ===== Snake boredom-filler card ===== -->
+	<section class="mx-auto mt-14 max-w-[820px]">
+		<details class="rounded-2xl border border-[#eae4d6] bg-[#faf8f3] p-5">
+			<summary class="cursor-pointer select-none font-[Sora] text-lg font-bold text-[#221b10]"
+				>Bored? Play a quick game of Snake</summary
+			>
+			<div class="mt-4 flex flex-col items-center gap-3">
+				<canvas
+					id="snake-canvas"
+					width="320"
+					height="320"
+					class="rounded-lg border border-[#eae4d6] bg-white"
+					style="touch-action:none"></canvas>
+				<div class="flex items-center gap-4 text-sm text-[#4a4234]">
+					<span>Score: <b id="snake-score">0</b></span>
+					<button
+						id="snake-restart"
+						class="rounded-lg bg-[#c9982e] px-4 py-2 font-semibold text-white transition hover:bg-[#b8860b]"
+						>Restart</button
+					>
+				</div>
+				<p class="text-xs text-[#8a7e68]">Arrow keys / WASD, or swipe on mobile.</p>
+			</div>
+		</details>
+	</section>
+
+	<!-- ===== How it works ===== -->
+	<section class="mt-16">
+		<h2 class="text-2xl font-bold text-[#221b10]">How JSONCraft works</h2>
+		<div class="mt-6 grid gap-5 sm:grid-cols-2">
+			<div class="rounded-2xl border border-[#eae4d6] bg-[#faf8f3] p-6">
+				<h3 class="text-lg font-bold text-[#221b10]">Format &amp; minify</h3>
+				<p class="mt-2 text-[15px] text-[#4a4234]">
+					Pretty-print with clean 2-space indentation, or strip every byte of
+					whitespace for the smallest possible payload.
+				</p>
+			</div>
+			<div class="rounded-2xl border border-[#eae4d6] bg-[#faf8f3] p-6">
+				<h3 class="text-lg font-bold text-[#221b10]">Validate with precise errors</h3>
+				<p class="mt-2 text-[15px] text-[#4a4234]">
+					Invalid JSON returns the exact line and column of the syntax error, so
+					you fix it in seconds instead of scanning a wall of text.
+				</p>
+			</div>
+			<div class="rounded-2xl border border-[#eae4d6] bg-[#faf8f3] p-6">
+				<h3 class="text-lg font-bold text-[#221b10]">Search keys &amp; paths</h3>
+				<p class="mt-2 text-[15px] text-[#4a4234]">
+					Type a key, a value, or a dotted path like
+					<code class="rounded bg-white px-1 py-0.5 text-[13px]">users.0.email</code> and
+					every match lights up in the tree.
+				</p>
+			</div>
+			<div class="rounded-2xl border border-[#eae4d6] bg-[#faf8f3] p-6">
+				<h3 class="text-lg font-bold text-[#221b10]">Export to CSV</h3>
+				<p class="mt-2 text-[15px] text-[#4a4234]">
+					An array of flat objects becomes a proper CSV with a header row, correct
+					quoting, and a one-click download.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<script>
+		const jsonInput = document.getElementById('json-input') as HTMLTextAreaElement;
+		const clearBtn = document.getElementById('clear-btn') as HTMLButtonElement;
+		const formatBtn = document.getElementById('format-btn') as HTMLButtonElement;
+		const minifyBtn = document.getElementById('minify-btn') as HTMLButtonElement;
+		const csvBtn = document.getElementById('csv-btn') as HTMLButtonElement;
+		const errorBox = document.getElementById('error-box') as HTMLDivElement;
+		const errorMessage = document.getElementById('error-message') as HTMLParagraphElement;
+		const validBox = document.getElementById('valid-box') as HTMLDivElement;
+		const outputWrapper = document.getElementById('output-wrapper') as HTMLDivElement;
+		const jsonOutput = document.getElementById('json-output') as HTMLTextAreaElement;
+		const copyBtn = document.getElementById('copy-btn') as HTMLButtonElement;
+		const treeWrapper = document.getElementById('tree-wrapper') as HTMLDivElement;
+		const treeView = document.getElementById('tree-view') as HTMLDivElement;
+		const treeExpandBtn = document.getElementById('tree-expand-btn') as HTMLButtonElement;
+		const treeCollapseBtn = document.getElementById('tree-collapse-btn') as HTMLButtonElement;
+		const treeSearch = document.getElementById('tree-search') as HTMLInputElement;
+		const treeSearchCount = document.getElementById('tree-search-count') as HTMLSpanElement;
+
+		type JsonValue =
+			| string
+			| number
+			| boolean
+			| null
+			| JsonValue[]
+			| { [key: string]: JsonValue };
+
+		/**
+		 * Escapes a string for safe insertion into innerHTML. Must be declared
+		 * before any renderer that uses it (standing security requirement:
+		 * every innerHTML write of user-controlled/derived text goes through
+		 * this first).
+		 */
+		const escapeHtml = (str: string): string =>
+			str
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;')
+				.replace(/'/g, '&#39;');
+
+		/**
+		 * Turns a JSON.parse SyntaxError message into a friendly line/column
+		 * description by walking the raw input up to the reported character
+		 * position (modern engines report "position N"; older ones report
+		 * "line N column N" already, which we pass through).
+		 */
+		const describeParseError = (err: unknown, raw: string): string => {
+			const message = err instanceof Error ? err.message : String(err);
+
+			// Already has a line/column (some engines report this natively).
+			if (/line \d+/i.test(message)) {
+				return message;
+			}
+
+			const posMatch = message.match(/position (\d+)/i);
+			if (!posMatch) {
+				return message;
+			}
+
+			const pos = Number(posMatch[1]);
+			const upToPos = raw.slice(0, pos);
+			const line = (upToPos.match(/\n/g)?.length ?? 0) + 1;
+			const lastNewline = upToPos.lastIndexOf('\n');
+			const column = pos - lastNewline;
+
+			return `${message} (line ${line}, column ${column})`;
+		};
+
+		let lastParsed: JsonValue | undefined;
+
+		const showError = (message: string) => {
+			errorMessage.textContent = message;
+			errorBox.classList.remove('hidden');
+			validBox.classList.add('hidden');
+			outputWrapper.classList.add('hidden');
+			treeWrapper.classList.add('hidden');
+		};
+
+		const showValid = () => {
+			errorBox.classList.add('hidden');
+			validBox.classList.remove('hidden');
+		};
+
+		const parseOrShowError = (): JsonValue | undefined => {
+			const raw = jsonInput.value;
+
+			if (raw.trim() === '') {
+				showError('Please paste some JSON to format.');
+				return undefined;
+			}
+
+			try {
+				const parsed = JSON.parse(raw) as JsonValue;
+				showValid();
+				lastParsed = parsed;
+				return parsed;
+			} catch (err) {
+				showError(describeParseError(err, raw));
+				return undefined;
+			}
+		};
+
+		const renderPrimitive = (value: JsonValue): string => {
+			if (typeof value === 'string') {
+				return `<span class="text-[#8a6d1f]">"${escapeHtml(value)}"</span>`;
+			}
+			if (typeof value === 'number') {
+				return `<span class="text-[#4a4234]">${escapeHtml(String(value))}</span>`;
+			}
+			if (typeof value === 'boolean') {
+				return `<span class="text-[#4a4234]">${value}</span>`;
+			}
+			return `<span class="text-[#8a7e68]">null</span>`;
+		};
+
+		const renderTreeNode = (
+			key: string | null,
+			value: JsonValue,
+			depth: number,
+			path: string,
+		): HTMLElement => {
+			const row = document.createElement('div');
+			row.className = depth === 0 ? '' : 'ml-4 border-l border-[#eae4d6] pl-3';
+			row.dataset.path = path;
+			// The searchable text for this node: its key plus, for leaves, its value.
+			const leafValue =
+				value !== null && typeof value === 'object' ? '' : String(value);
+			row.dataset.search = `${key ?? ''} ${leafValue} ${path}`.toLowerCase();
+
+			const isContainer = value !== null && typeof value === 'object';
+
+			const line = document.createElement('div');
+			line.className = 'tree-line flex items-start gap-1 rounded py-0.5';
+
+			if (isContainer) {
+				const entries = Array.isArray(value)
+					? value.map((v, i) => [String(i), v] as [string, JsonValue])
+					: Object.entries(value as Record<string, JsonValue>);
+
+				const toggle = document.createElement('button');
+				toggle.type = 'button';
+				toggle.textContent = '▾';
+				toggle.className =
+					'tree-toggle w-4 shrink-0 select-none text-[#8a7e68] transition hover:text-[#b8860b]';
+
+				const label = document.createElement('span');
+				label.className = 'text-[#8a7e68]';
+				const bracket = Array.isArray(value) ? '[ ]' : '{ }';
+				const countLabel = Array.isArray(value)
+					? `${entries.length} item${entries.length === 1 ? '' : 's'}`
+					: `${entries.length} key${entries.length === 1 ? '' : 's'}`;
+				label.innerHTML = key
+					? `<span class="tree-key text-[#221b10]">"${escapeHtml(key)}"</span>: <span class="text-[#8a7e68]">${bracket} &mdash; ${countLabel}</span>`
+					: `<span class="text-[#8a7e68]">${bracket} &mdash; ${countLabel}</span>`;
+
+				line.appendChild(toggle);
+				line.appendChild(label);
+				row.appendChild(line);
+
+				const children = document.createElement('div');
+				children.className = 'tree-children';
+				entries.forEach(([childKey, childValue]) => {
+					const childPath = path ? `${path}.${childKey}` : childKey;
+					children.appendChild(
+						renderTreeNode(childKey, childValue, depth + 1, childPath),
+					);
+				});
+				row.appendChild(children);
+
+				toggle.addEventListener('click', () => {
+					const collapsed = children.classList.toggle('hidden');
+					toggle.textContent = collapsed ? '▸' : '▾';
+				});
+			} else {
+				const spacer = document.createElement('span');
+				spacer.className = 'w-4 shrink-0';
+
+				const label = document.createElement('span');
+				label.innerHTML = key
+					? `<span class="tree-key text-[#221b10]">"${escapeHtml(key)}"</span>: ${renderPrimitive(value)}`
+					: renderPrimitive(value);
+
+				line.appendChild(spacer);
+				line.appendChild(label);
+				row.appendChild(line);
+			}
+
+			return row;
+		};
+
+		const renderTree = (value: JsonValue) => {
+			treeView.innerHTML = '';
+			treeView.appendChild(renderTreeNode(null, value, 0, ''));
+			treeWrapper.classList.remove('hidden');
+			// Re-apply any active search against the freshly rendered tree.
+			applyTreeSearch();
+		};
+
+		const setToggles = (expand: boolean) => {
+			treeView.querySelectorAll('.tree-children').forEach((el) => {
+				el.classList.toggle('hidden', !expand);
+			});
+			treeView.querySelectorAll('.tree-toggle').forEach((btn) => {
+				btn.textContent = expand ? '▾' : '▸';
+			});
+		};
+
+		// ---- Key / path search: highlight matching nodes in the tree ----
+		const HIGHLIGHT_CLASSES = ['bg-[#fdf3d0]', 'ring-1', 'ring-[#c9982e]'];
+
+		const applyTreeSearch = () => {
+			const query = treeSearch.value.trim().toLowerCase();
+			const lines = treeView.querySelectorAll<HTMLElement>('.tree-line');
+
+			// Clear previous highlights first.
+			lines.forEach((lineEl) => lineEl.classList.remove(...HIGHLIGHT_CLASSES));
+
+			if (query === '') {
+				treeSearchCount.classList.add('hidden');
+				return;
+			}
+
+			let matches = 0;
+			treeView.querySelectorAll<HTMLElement>('[data-search]').forEach((rowEl) => {
+				if ((rowEl.dataset.search ?? '').includes(query)) {
+					const lineEl = rowEl.querySelector<HTMLElement>(':scope > .tree-line');
+					if (lineEl) {
+						lineEl.classList.add(...HIGHLIGHT_CLASSES);
+						matches += 1;
+						// Reveal ancestors so the match is actually visible.
+						let parent = rowEl.parentElement;
+						while (parent && parent !== treeView) {
+							if (parent.classList.contains('tree-children')) {
+								parent.classList.remove('hidden');
+								const ownerRow = parent.parentElement;
+								const toggle = ownerRow?.querySelector<HTMLElement>(
+									':scope > .tree-line > .tree-toggle',
+								);
+								if (toggle) toggle.textContent = '▾';
+							}
+							parent = parent.parentElement;
+						}
+					}
+				}
+			});
+
+			treeSearchCount.textContent = `${matches} match${matches === 1 ? '' : 'es'}`;
+			treeSearchCount.classList.remove('hidden');
+		};
+
+		// ---- JSON -> CSV export (arrays of objects) ----
+		const csvEscapeCell = (cell: string): string => {
+			// RFC-4180 style quoting: wrap in quotes if the cell contains a comma,
+			// quote, or newline, doubling any embedded quotes.
+			if (/[",\n\r]/.test(cell)) {
+				return `"${cell.replace(/"/g, '""')}"`;
+			}
+			return cell;
+		};
+
+		const cellToString = (value: JsonValue): string => {
+			if (value === null || value === undefined) return '';
+			if (typeof value === 'object') return JSON.stringify(value);
+			return String(value);
+		};
+
+		const jsonToCsv = (data: JsonValue): string | null => {
+			if (!Array.isArray(data) || data.length === 0) return null;
+
+			// Every element must be a plain (non-null, non-array) object.
+			const allObjects = data.every(
+				(row) => row !== null && typeof row === 'object' && !Array.isArray(row),
+			);
+			if (!allObjects) return null;
+
+			// Union of all keys, preserving first-seen order.
+			const keys: string[] = [];
+			const seen = new Set<string>();
+			for (const row of data as Record<string, JsonValue>[]) {
+				for (const k of Object.keys(row)) {
+					if (!seen.has(k)) {
+						seen.add(k);
+						keys.push(k);
+					}
+				}
+			}
+			if (keys.length === 0) return null;
+
+			const header = keys.map((k) => csvEscapeCell(k)).join(',');
+			const rows = (data as Record<string, JsonValue>[]).map((row) =>
+				keys.map((k) => csvEscapeCell(cellToString(row[k] ?? null))).join(','),
+			);
+
+			return [header, ...rows].join('\r\n');
+		};
+
+		formatBtn.addEventListener('click', () => {
+			const parsed = parseOrShowError();
+			if (parsed === undefined) return;
+
+			const formatted = JSON.stringify(parsed, null, 2);
+			jsonOutput.value = formatted;
+			outputWrapper.classList.remove('hidden');
+			renderTree(parsed);
+		});
+
+		minifyBtn.addEventListener('click', () => {
+			const parsed = parseOrShowError();
+			if (parsed === undefined) return;
+
+			const minified = JSON.stringify(parsed);
+			jsonOutput.value = minified;
+			outputWrapper.classList.remove('hidden');
+			renderTree(parsed);
+		});
+
+		csvBtn.addEventListener('click', () => {
+			const parsed = parseOrShowError();
+			if (parsed === undefined) return;
+
+			const csv = jsonToCsv(parsed);
+			if (csv === null) {
+				showError(
+					'CSV export needs a JSON array of objects (e.g. [{"a":1},{"a":2}]). The current JSON is valid but is not an array of flat objects.',
+				);
+				return;
+			}
+
+			// Show the CSV in the output box and offer a download.
+			jsonOutput.value = csv;
+			outputWrapper.classList.remove('hidden');
+			renderTree(parsed);
+
+			const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = 'jsoncraft-export.csv';
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			URL.revokeObjectURL(url);
+		});
+
+		clearBtn.addEventListener('click', () => {
+			jsonInput.value = '';
+			errorBox.classList.add('hidden');
+			validBox.classList.add('hidden');
+			outputWrapper.classList.add('hidden');
+			treeWrapper.classList.add('hidden');
+			treeSearch.value = '';
+			treeSearchCount.classList.add('hidden');
+			lastParsed = undefined;
+			jsonInput.focus();
+		});
+
+		copyBtn.addEventListener('click', async () => {
+			if (!jsonOutput.value) return;
+			try {
+				await navigator.clipboard.writeText(jsonOutput.value);
+				const original = copyBtn.textContent;
+				copyBtn.textContent = 'Copied!';
+				setTimeout(() => {
+					copyBtn.textContent = original;
+				}, 1200);
+			} catch {
+				// Clipboard API unavailable (e.g. insecure context) — fail silently,
+				// the user can still select and copy the text manually.
+			}
+		});
+
+		treeExpandBtn.addEventListener('click', () => setToggles(true));
+		treeCollapseBtn.addEventListener('click', () => setToggles(false));
+		treeSearch.addEventListener('input', applyTreeSearch);
+	</script>
+
+	<script>
+		(() => {
+			const cv = document.getElementById('snake-canvas') as HTMLCanvasElement | null;
+			if (!cv) return;
+			const ctx = cv.getContext('2d');
+			if (!ctx) return;
+			const G = 16,
+				N = 20;
+			let snake: { x: number; y: number }[],
+				dir: { x: number; y: number },
+				food: { x: number; y: number },
+				score: number,
+				alive: boolean;
+			const scoreEl = document.getElementById('snake-score');
+			function rndFood() {
+				return { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
+			}
+			function reset() {
+				snake = [{ x: 10, y: 10 }];
+				dir = { x: 0, y: 0 };
+				food = rndFood();
+				score = 0;
+				alive = true;
+				if (scoreEl) scoreEl.textContent = '0';
+			}
+			function step() {
+				if (!alive) return;
+				if (dir.x === 0 && dir.y === 0) {
+					draw();
+					return;
+				}
+				const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+				if (
+					h.x < 0 ||
+					h.y < 0 ||
+					h.x >= N ||
+					h.y >= N ||
+					snake.some((s) => s.x === h.x && s.y === h.y)
+				) {
+					alive = false;
+					draw();
+					return;
+				}
+				snake.unshift(h);
+				if (h.x === food.x && h.y === food.y) {
+					score++;
+					if (scoreEl) scoreEl.textContent = String(score);
+					food = rndFood();
+				} else snake.pop();
+				draw();
+			}
+			function draw() {
+				if (!ctx) return;
+				ctx.fillStyle = '#ffffff';
+				ctx.fillRect(0, 0, cv!.width, cv!.height);
+				ctx.fillStyle = '#c9982e';
+				snake.forEach((s) => ctx.fillRect(s.x * G + 1, s.y * G + 1, G - 2, G - 2));
+				ctx.fillStyle = '#221b10';
+				ctx.fillRect(food.x * G + 3, food.y * G + 3, G - 6, G - 6);
+				if (!alive) {
+					ctx.fillStyle = 'rgba(34,27,16,0.72)';
+					ctx.fillRect(0, 0, cv!.width, cv!.height);
+					ctx.fillStyle = '#fff';
+					ctx.font = 'bold 20px Sora, sans-serif';
+					ctx.textAlign = 'center';
+					ctx.fillText('Game Over — Restart', cv!.width / 2, cv!.height / 2);
+				}
+			}
+			function turn(x: number, y: number) {
+				if ((x !== 0 && dir.x === 0) || (y !== 0 && dir.y === 0)) dir = { x, y };
+			}
+			window.addEventListener(
+				'keydown',
+				(e) => {
+					const k = e.key.toLowerCase();
+					if (['arrowup', 'w'].includes(k)) turn(0, -1);
+					else if (['arrowdown', 's'].includes(k)) turn(0, 1);
+					else if (['arrowleft', 'a'].includes(k)) turn(-1, 0);
+					else if (['arrowright', 'd'].includes(k)) turn(1, 0);
+					else return;
+					e.preventDefault();
+				},
+				{ passive: false },
+			);
+			let tx: number, ty: number;
+			cv.addEventListener(
+				'touchstart',
+				(e) => {
+					tx = e.touches[0].clientX;
+					ty = e.touches[0].clientY;
+				},
+				{ passive: true },
+			);
+			cv.addEventListener(
+				'touchend',
+				(e) => {
+					const dx = e.changedTouches[0].clientX - tx,
+						dy = e.changedTouches[0].clientY - ty;
+					if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
+					else turn(0, dy > 0 ? 1 : -1);
+				},
+				{ passive: true },
+			);
+			document.getElementById('snake-restart')?.addEventListener('click', reset);
+			reset();
+			setInterval(step, 110);
+		})();
+	</script>
+</Layout>

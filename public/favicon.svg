@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 128 128">
+    <path d="M64 20c-24 0-42 16-42 40 0 28 24 42 42 50 18-8 42-22 42-50 0-24-18-40-42-40Z" />
+    <path d="M46 46c-6 0-9 3-9 8v4c0 4-2 6-6 6 4 0 6 2 6 6v4c0 5 3 8 9 8" stroke="#FAF6EC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <path d="M82 46c6 0 9 3 9 8v4c0 4 2 6 6 6-4 0-6 2-6 6v4c0 5-3 8-9 8" stroke="#FAF6EC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <style>
+        path:first-child { fill: #C9982E; }
+        @media (prefers-color-scheme: dark) {
+            path:first-child { fill: #C9982E; }
+        }
+    </style>
+</svg>

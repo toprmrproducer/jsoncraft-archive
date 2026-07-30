@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+	canonicalPath?: string;
+}
+
+const { title, description, canonicalPath = '/' } = Astro.props;
+const siteUrl = 'https://toprmrproducer.github.io';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+const normalizedPath = canonicalPath.replace(/^\/+/, '');
+const canonical = new URL(base + normalizedPath, siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<link rel="canonical" href={canonical} />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="generator" content={Astro.generator} />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body class="min-h-screen bg-[#ffffff] text-[#4a4234] antialiased">
+		<header class="border-b border-[#eae4d6] bg-white/80 backdrop-blur">
+			<nav class="mx-auto flex max-w-[820px] items-center justify-between px-6 py-5">
+				<a
+					href={base}
+					class="flex items-center gap-2 font-[Sora] text-xl font-extrabold tracking-tight text-[#221b10]"
+				>
+					<span
+						class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#c9982e] font-[Sora] text-sm font-extrabold text-white"
+						aria-hidden="true">{'{ }'}</span
+					>
+					JSONCraft
+				</a>
+				<span class="hidden text-[15px] font-semibold text-[#8a7e68] sm:inline">
+					Format, validate &amp; convert JSON
+				</span>
+			</nav>
+		</header>
+
+		<!-- Top leaderboard ad slot (reserved, invisible until a real <ins> is dropped in) -->
+		<div class="mx-auto px-6 pt-6" style="max-width:970px">
+			<div class="ad-slot ad-leaderboard mx-auto" data-ad-slot="leaderboard" style="max-width:970px;min-height:0">
+				<!-- AdSense: paste responsive <ins class="adsbygoogle"> here -->
+			</div>
+		</div>
+
+		<!-- Three-column shell: [left skyscraper] [820px content] [right skyscraper].
+		     Skyscrapers only render at >=1280px and sit in the empty gutter beside the column. -->
+		<div class="mx-auto flex w-full max-w-[1280px] items-start justify-center gap-6 px-6">
+			<aside class="hidden shrink-0 xl:block" style="width:160px">
+				<div
+					class="ad-slot sticky"
+					data-ad-slot="skyscraper-left"
+					style="top:120px;width:160px;min-height:0"
+				>
+					<!-- AdSense: paste responsive <ins class="adsbygoogle"> here -->
+				</div>
+			</aside>
+
+			<main class="mx-auto w-full max-w-[820px] px-0 pt-24 pb-28 sm:px-6">
+				<slot />
+			</main>
+
+			<aside class="hidden shrink-0 xl:block" style="width:160px">
+				<div
+					class="ad-slot sticky"
+					data-ad-slot="skyscraper-right"
+					style="top:120px;width:160px;min-height:0"
+				>
+					<!-- AdSense: paste responsive <ins class="adsbygoogle"> here -->
+				</div>
+			</aside>
+		</div>
+
+		<!-- Bottom in-article ad slot (reserved, invisible until filled) -->
+		<div class="mx-auto px-6 pb-8" style="max-width:728px">
+			<div class="ad-slot mx-auto" data-ad-slot="in-article" style="max-width:728px;min-height:0">
+				<!-- AdSense: paste responsive <ins class="adsbygoogle"> here -->
+			</div>
+		</div>
+
+		<footer class="mt-8 border-t border-[#eae4d6]">
+			<div class="mx-auto max-w-[820px] px-6 py-12 text-[15px] text-[#4a4234]">
+				<p class="max-w-xl">
+					Every format, minify, validation, and CSV export runs locally in your
+					browser. Nothing you paste is ever sent to a server.
+				</p>
+				<div class="mt-5 flex flex-wrap gap-6 font-semibold">
+					<a href={base} class="text-[#8a7e68] transition hover:text-[#b8860b]">Home</a>
+					<a href={`${base}about`} class="text-[#8a7e68] transition hover:text-[#b8860b]">About</a>
+					<a href={`${base}privacy`} class="text-[#8a7e68] transition hover:text-[#b8860b]"
+						>Privacy Policy</a
+					>
+					<a href={`${base}faq`} class="text-[#8a7e68] transition hover:text-[#b8860b]">FAQ</a>
+				</div>
+				<p class="mt-5 text-[#8a7e68]">&copy; {new Date().getFullYear()} JSONCraft</p>
+			</div>
+		</footer>
+	</body>
+</html>

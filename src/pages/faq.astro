@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const faqs = [
+	{
+		q: 'Is JSONCraft really free?',
+		a: 'Yes. Every format, minify, validation, search, and CSV export runs on your own device, so there is no server cost per use and no reason to charge or limit usage.',
+	},
+	{
+		q: 'Is my JSON uploaded anywhere?',
+		a: 'No. Everything is processed locally in your browser using JavaScript. Your data never leaves your device.',
+	},
+	{
+		q: 'How does JSONCraft find syntax errors?',
+		a: "It uses the browser's own JSON parser and translates the raw error into a friendly line and column number, so you know exactly where the JSON broke.",
+	},
+	{
+		q: "What's the difference between Format and Minify?",
+		a: 'Format (Beautify) pretty-prints your JSON with 2-space indentation for readability. Minify strips all unnecessary whitespace to produce the smallest possible output.',
+	},
+	{
+		q: 'How do I export JSON to CSV?',
+		a: 'Paste a JSON array of flat objects, for example [{"name":"Ada","age":36},{"name":"Alan","age":41}], and click Export CSV. JSONCraft builds a header row from the union of all keys, quotes cells that need it, and downloads a .csv file. Non-array JSON, or arrays that are not objects, cannot be flattened to a table and will show a clear message.',
+	},
+	{
+		q: 'How does the key and path search work?',
+		a: 'Type any key name, a value, or a dotted path like users.0.email into the search box under the tree view. Every matching node is highlighted, and its parent objects are expanded automatically so the match is visible.',
+	},
+	{
+		q: 'What is the tree view for?',
+		a: 'The tree view renders your parsed JSON as a collapsible outline, so you can expand or collapse individual objects and arrays to explore large or deeply nested structures without scrolling through raw text.',
+	},
+	{
+		q: 'Is there a size limit?',
+		a: "There's no artificial limit, but very large JSON payloads are bound by your browser's own memory and rendering performance rather than any restriction JSONCraft imposes.",
+	},
+];
+---
+
+<Layout
+	title="FAQ — JSONCraft"
+	description="Frequently asked questions about JSONCraft's free, private, browser-based JSON formatter, minifier, validator, search, and CSV exporter."
+	canonicalPath="/faq"
+>
+	<h1 class="text-3xl font-extrabold text-[#221b10] sm:text-4xl">Frequently Asked Questions</h1>
+	<div class="mt-8 space-y-4">
+		{
+			faqs.map((item) => (
+				<details class="group rounded-2xl border border-[#eae4d6] bg-[#faf8f3] p-5">
+					<summary class="cursor-pointer select-none text-lg font-bold text-[#221b10]">
+						{item.q}
+					</summary>
+					<p class="mt-3 text-[15px] text-[#4a4234]">{item.a}</p>
+				</details>
+			))
+		}
+	</div>
+</Layout>
